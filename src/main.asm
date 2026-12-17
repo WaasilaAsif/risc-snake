@@ -1,6 +1,7 @@
 # ============================================================
 # main.asm: entry point, game loop, game over, restart
-# Grid 32 x 32; cell index = y*32 + x. Head at snake_body[0].
+# Grid 32 x 32; cell index = y*32 + x. Snake stored as a circular buffer
+# (see snake.asm): head is at slot snake_head, segment k at (snake_head-k)&1023.
 # Wires together: snake, collision, food, input, display, score.
 # Owner: Waasila (issue #9)
 # ============================================================
@@ -46,24 +47,15 @@ main:
 
 # ------------------------------------------------------------
 # game_loop: read input -> update state -> draw -> wait.
-#   s0 = new head index, s1 = old tail cell (kept for growth).
+#   s0 = new head index; s2 = draw counter, s3 = head slot, s4 = len, s5 = base.
 # Inputs : none   Outputs: none (jumps to game_over on a collision)
-# Changes: a0-a2, t0-t5, s0-s4 (all through saved-register callees)
+# Changes: a0-a2, t0-t5, s0,s2-s5 (all through saved-register callees)
 # ------------------------------------------------------------
 game_loop:
     # --- 1. input ---
     jal  ra, update_direction      # may change snake_dir
 
-    # --- 2. remember current tail before moving (needed if we grow) ---
-    la   t0, snake_len
-    lw   t1, 0(t0)
-    addi t1, t1, -1                # len-1
-    slli t1, t1, 2
-    la   t2, snake_body
-    add  t1, t2, t1
-    lw   s1, 0(t1)                 # s1 = old tail cell
-
-    # --- 3. move ---
+    # --- 2. move (circular buffer: O(1), nothing to remember) ---
     jal  ra, move_snake            # a0=head idx, a1=x, a2=y
     mv   s0, a0                    # keep head index (a1/a2 stay for check_wall)
 
@@ -81,13 +73,10 @@ game_loop:
     lw   t1, 0(t0)
     bne  s0, t1, gl_draw           # head != food -> no growth
 
-    # grow: append old tail at body[len], length++
+    # grow: with a circular buffer, keeping the old tail is implicit --
+    # just increment the length (one more slot stays occupied).
     la   t0, snake_len
-    lw   t1, 0(t0)                 # current len
-    slli t2, t1, 2
-    la   t3, snake_body
-    add  t2, t3, t2
-    sw   s1, 0(t2)                 # body[len] = old tail
+    lw   t1, 0(t0)
     addi t1, t1, 1
     sw   t1, 0(t0)                 # snake_len++
 
@@ -116,14 +105,18 @@ gl_draw:
     li   a1, FOOD_COLOUR
     jal  ra, draw_cell
 
-    la   s3, snake_body            # draw body cells 0..len-1
+    la   s5, snake_body            # draw segments k = 0..len-1
+    la   t0, snake_head
+    lw   s3, 0(t0)                 # s3 = head slot
     la   t0, snake_len
-    lw   s4, 0(t0)
-    li   s2, 0
+    lw   s4, 0(t0)                 # s4 = len
+    li   s2, 0                     # s2 = k
 gl_body:
     bge  s2, s4, gl_body_done
-    slli t0, s2, 2
-    add  t0, s3, t0
+    sub  t0, s3, s2               # slot = (head - k) & 1023
+    andi t0, t0, 1023
+    slli t0, t0, 2
+    add  t0, s5, t0
     lw   a0, 0(t0)
     li   a1, SNAKE_COLOUR
     jal  ra, draw_cell
