@@ -26,7 +26,7 @@ lfsr_done:
 # ------------------------------------------------------------
 # spawn_food: pick a random cell not on the snake, store in food_cell
 # Inputs : none   Outputs: food_cell = chosen cell index (0..1023)
-# Changes: a0, a1, t0, s0; saves/restores ra, s0
+# Changes: a0, a1, t0, t1, s0; saves/restores ra, s0
 #          (calls lfsr_next and check_self -> save ra on stack)
 # Hint: cell = value & 1023
 # ------------------------------------------------------------
@@ -43,6 +43,10 @@ sf_retry:
     sw   a0, 0(t0)             # persist state so each call differs
 
     andi s0, a0, 1023          # s0 = candidate cell = value & 1023
+
+    li   t1, 192               # cells 0..191 are the HUD band (rows 0..5):
+    blt  s0, t1, sf_retry      # the score is drawn over them, so food there
+                               # is invisible -> pick another cell
 
     mv   a0, s0                # check_self(cell, whole body)
     li   a1, 0
