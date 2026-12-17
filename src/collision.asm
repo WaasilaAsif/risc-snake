@@ -1,26 +1,54 @@
-# collision.asm — wall and self collision (Part 3 engine routine)
+# ============================================================
+# collision.asm: wall and self collision (Part 3 engine routines)
+# Grid is 32 x 32 (valid x,y are 0..31). Snake body is snake_body[0..len-1].
 # Owner: Waasila (issue #6)
+# ============================================================
 
 .globl check_wall, check_self
 
 .text
 # ------------------------------------------------------------
-# check_wall
-# Inputs : a1 = new head x, a2 = new head y (before wrapping)
-# Outputs: a0 = 1 if outside 0..31, else 0
-# Changes: TODO
+# check_wall: did the head leave the 32x32 grid?
+# Inputs : a1 = new head x, a2 = new head y (before any wrapping)
+# Outputs: a0 = 1 if x or y is outside 0..31, else 0
+# Changes: a0, t0
 # ------------------------------------------------------------
 check_wall:
-    # TODO (#6)
+    li   a0, 1
+    bltz a1, cw_out            # x < 0
+    bltz a2, cw_out            # y < 0
+    li   t0, 31
+    bgt  a1, t0, cw_out        # x > 31
+    bgt  a2, t0, cw_out        # y > 31
+    li   a0, 0                 # inside the grid
+cw_out:
     ret
 
 # ------------------------------------------------------------
 # check_self: is a cell occupied by the snake body?
-# Inputs : a0 = cell index, a1 = start slot (1 = skip head, 0 = whole body)
-# Outputs: a0 = 1 if found, else 0
-# Changes: TODO
-# NOTE: pure computation (no ecall/mul/div) so it can be reused in Ripes
+# Inputs : a0 = cell index to test
+#          a1 = start slot (1 = skip head, 0 = whole body)
+# Outputs: a0 = 1 if the cell matches a body segment, else 0
+# Changes: a0, t0-t5
+# NOTE: pure computation (no ecall/mul/div) so it can be reused in Ripes.
+#       slli is a shift, not a multiply, so it is allowed here.
 # ------------------------------------------------------------
 check_self:
-    # TODO (#6)
+    la   t0, snake_body        # t0 = base of body array
+    la   t1, snake_len
+    lw   t1, 0(t1)             # t1 = length
+    mv   t2, a1                # t2 = i = start slot
+cself_loop:
+    bge  t2, t1, cself_none    # scanned every slot -> not found
+    slli t3, t2, 2             # t3 = i*4
+    add  t4, t0, t3            # t4 = &body[i]
+    lw   t5, 0(t4)             # t5 = body[i]
+    beq  t5, a0, cself_found   # matches the tested cell?
+    addi t2, t2, 1
+    j    cself_loop
+cself_found:
+    li   a0, 1
+    ret
+cself_none:
+    li   a0, 0
     ret
