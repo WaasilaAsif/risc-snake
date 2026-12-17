@@ -12,7 +12,6 @@
 .eqv START_HEAD 528            # middle cell: y=16, x=16 -> 16*32 + 16
 
 .data
-.globl snake_body, snake_len
 snake_len:  .word 3
 snake_body: .space 4096        # 1024 words: cell indices, head at [0]
 
