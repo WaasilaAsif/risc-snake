@@ -1,0 +1,52 @@
+d:\snake-riscv\src\bin\main.asm(1) : Error A2209: Syntax error: #
+d:\snake-riscv\src\bin\main.asm(2) : Error A2209: Syntax error: #
+d:\snake-riscv\src\bin\main.asm(3) : Error A2209: Syntax error: #
+d:\snake-riscv\src\bin\main.asm(4) : Error A2209: Syntax error: #
+d:\snake-riscv\src\bin\main.asm(5) : Error A2209: Syntax error: #
+d:\snake-riscv\src\bin\main.asm(6) : Error A2209: Syntax error: #
+d:\snake-riscv\src\bin\main.asm(7) : Error A2209: Syntax error: #
+d:\snake-riscv\src\bin\main.asm(8) : Error A2209: Syntax error: .
+d:\snake-riscv\src\bin\main.asm(9) : Error A2209: Syntax error: .
+d:\snake-riscv\src\bin\main.asm(10) : Error A2209: Syntax error: .
+d:\snake-riscv\src\bin\main.asm(11) : Error A2209: Syntax error: .
+d:\snake-riscv\src\bin\main.asm(12) : Error A2209: Syntax error: .
+d:\snake-riscv\src\bin\main.asm(13) : Error A2209: Syntax error: .
+d:\snake-riscv\src\bin\main.asm(14) : Error A2209: Syntax error: .
+d:\snake-riscv\src\bin\main.asm(15) : Error A2209: Syntax error: .
+d:\snake-riscv\src\bin\main.asm(16) : Error A2209: Syntax error: .
+d:\snake-riscv\src\bin\main.asm(18) : Error A2209: Syntax error: .
+d:\snake-riscv\src\bin\main.asm(19) : Error A2096: Model is not declared
+d:\snake-riscv\src\bin\main.asm(20) : Error A2209: Syntax error: .
+d:\snake-riscv\src\bin\main.asm(21) : Error A2082: Must be in segment block
+d:\snake-riscv\src\bin\main.asm(22) : Error A2082: Must be in segment block
+d:\snake-riscv\src\bin\main.asm(23) : Error A2082: Must be in segment block
+d:\snake-riscv\src\bin\main.asm(24) : Error A2082: Must be in segment block
+d:\snake-riscv\src\bin\main.asm(26) : Error A2209: Syntax error: .
+d:\snake-riscv\src\bin\main.asm(27) : Error A2209: Syntax error: #
+d:\snake-riscv\src\bin\main.asm(28) : Error A2209: Syntax error: #
+d:\snake-riscv\src\bin\main.asm(29) : Error A2209: Syntax error: #
+d:\snake-riscv\src\bin\main.asm(30) : Error A2082: Must be in segment block
+d:\snake-riscv\src\bin\main.asm(31) : Error A2209: Syntax error: jal
+d:\snake-riscv\src\bin\main.asm(33) : Error A2209: Syntax error: la
+d:\snake-riscv\src\bin\main.asm(34) : Error A2209: Syntax error: li
+d:\snake-riscv\src\bin\main.asm(35) : Error A2209: Syntax error: sw
+d:\snake-riscv\src\bin\main.asm(37) : Error A2209: Syntax error: la
+d:\snake-riscv\src\bin\main.asm(38) : Error A2209: Syntax error: sw
+d:\snake-riscv\src\bin\main.asm(40) : Error A2209: Syntax error: la
+d:\snake-riscv\src\bin\main.asm(41) : Error A2209: Syntax error: li
+d:\snake-riscv\src\bin\main.asm(42) : Error A2209: Syntax error: sw
+d:\snake-riscv\src\bin\main.asm(44) : Error A2209: Syntax error: jal
+d:\snake-riscv\src\bin\main.asm(45) : Error A2209: Syntax error: jal
+d:\snake-riscv\src\bin\main.asm(46) : Error A2209: Syntax error: #
+d:\snake-riscv\src\bin\main.asm(48) : Error A2209: Syntax error: #
+d:\snake-riscv\src\bin\main.asm(49) : Error A2209: Syntax error: #
+d:\snake-riscv\src\bin\main.asm(50) : Error A2209: Syntax error: #
+d:\snake-riscv\src\bin\main.asm(51) : Error A2209: Syntax error: #
+d:\snake-riscv\src\bin\main.asm(52) : Error A2209: Syntax error: #
+d:\snake-riscv\src\bin\main.asm(53) : Error A2209: Syntax error: #
+d:\snake-riscv\src\bin\main.asm(54) : Error A2082: Must be in segment block
+d:\snake-riscv\src\bin\main.asm(55) : Error A2209: Syntax error: #
+d:\snake-riscv\src\bin\main.asm(56) : Error A2209: Syntax error: jal
+d:\snake-riscv\src\bin\main.asm(58) : Error A2209: Syntax error: #
+d:\snake-riscv\src\bin\main.asm(59) : Error A2209: Syntax error: jal
+d:\snake-riscv\src\bin\main.asm(59) : Fatal error A1113: Too many errors
