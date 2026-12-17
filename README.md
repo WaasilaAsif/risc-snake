@@ -40,7 +40,7 @@ CS-339 Computer Architecture semester project.
 snake-riscv/
 ├── README.md
 ├── ISSUES.md                  # task plan: who does what, dependencies
-├── .gitattributes             # forces LF line endings (Windows + Linux team)
+├── .gitattributes             # forces LF line endings (keeps diffs clean)
 ├── .gitignore
 ├── src/                       # RARS game — ONLY .asm files for the game go here
 │   ├── main.asm               # main, game_loop, game_over, restart
@@ -65,19 +65,15 @@ snake-riscv/
 Ripes files use `.s` and live outside `src/` on purpose: RARS's *Assemble all files in
 directory* would otherwise pull them into the game.
 
-## 4. Windows or Linux?
+## 4. Platform: Windows
 
-**Both work — use whichever you like.** RARS is a Java `.jar`, so it behaves the same on
-both; Ripes runs in the browser. Instruction counts and CPI don't depend on the OS.
+**Team platform: Windows** (both members). RARS runs natively there; Ripes runs in the browser.
 
-| | Windows | Linux |
-|---|---|---|
-| Install | Java 11+ (Temurin), then double-click `rars1_6.jar` or `java -jar rars1_6.jar` | `sudo apt install default-jre` then `java -jar rars1_6.jar` |
-| Known issue | — | On HiDPI screens windows are tiny: `java -Dsun.java2d.uiScale=2 -jar rars1_6.jar` |
-| Git | Git for Windows — `.gitattributes` keeps line endings LF | — |
-
-Rule: **don't commit the jar**; each person downloads v1.6 from
-https://github.com/TheThirdOne/rars/releases/tag/v1.6
+1. Install Java 11+ (e.g. Eclipse Temurin).
+2. Download `rars1_6.jar` from https://github.com/TheThirdOne/rars/releases/tag/v1.6
+   — **don't commit the jar** to the repo.
+3. Double-click the jar, or run `java -jar rars1_6.jar` in a terminal.
+4. Install Git for Windows; use **Git Bash** to run `scripts/create_issues.sh`.
 
 ## 5. How to run the game in RARS
 

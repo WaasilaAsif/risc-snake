@@ -7,7 +7,7 @@ Numbers assume issues are created in this order on a fresh repo (PRs share the n
 | # | Title | Owner | Blocked by |
 |---|---|---|---|
 | 1 | Repo setup + coding conventions | Waasila | — |
-| 2 | Verify RARS + Bitmap + Keyboard MMIO on both machines | Farida | — |
+| 2 | Verify RARS + Bitmap + Keyboard MMIO on both laptops | Farida | — |
 | 3 | Display procedures: draw_cell, clear_screen | Farida | #1 |
 | 4 | Input: update_direction with no-reverse rule | Farida | #1 |
 | 5 | Snake body array: init_snake + move_snake (shift version) | Waasila | #1 |
@@ -49,13 +49,13 @@ Push skeleton, protect `main`, add Farida as collaborator. Both read README §6 
 - [ ] Repo on GitHub with skeleton
 - [ ] README §6 conventions agreed by both
 
-### #2 Verify RARS + Bitmap + Keyboard MMIO on both machines
+### #2 Verify RARS + Bitmap + Keyboard MMIO on both laptops
 **Owner:** Farida · **Label:** setup · **Blocked by:** none
 
-Install Java + RARS v1.6 on Windows and Linux. Write a throwaway test that draws one pixel and echoes a key, using README §5 settings. Note any OS quirks in README §4.
+Install Java + RARS v1.6 on both Windows laptops. Write a throwaway test that draws one pixel and echoes a key, using README §5 settings. Note any setup quirks in README §4.
 
 **Done when:**
-- [ ] Pixel shows at correct place on both OSes
+- [ ] Pixel shows at correct place on both laptops
 - [ ] Key press read via MMIO
 - [ ] Quirks documented
 

@@ -17,12 +17,12 @@ Blocked by: none
 **Done when:**
 - [ ] Repo on GitHub with skeleton
 - [ ] README §6 conventions agreed by both'
-gh issue create --title '#2 Verify RARS + Bitmap + Keyboard MMIO on both machines' --label setup --assignee "$FARIDA_GH" --body 'Install Java + RARS v1.6 on Windows and Linux. Write a throwaway test that draws one pixel and echoes a key, using README §5 settings. Note any OS quirks in README §4.
+gh issue create --title '#2 Verify RARS + Bitmap + Keyboard MMIO on both laptops' --label setup --assignee "$FARIDA_GH" --body 'Install Java + RARS v1.6 on both Windows laptops. Write a throwaway test that draws one pixel and echoes a key, using README §5 settings. Note any setup quirks in README §4.
 
 Blocked by: none
 
 **Done when:**
-- [ ] Pixel shows at correct place on both OSes
+- [ ] Pixel shows at correct place on both laptops
 - [ ] Key press read via MMIO
 - [ ] Quirks documented'
 gh issue create --title '#3 Display procedures: draw_cell, clear_screen' --label part1 --assignee "$FARIDA_GH" --body 'Implement in `src/display.asm`. draw_cell takes a cell index (y*32+x), so no multiply needed.
