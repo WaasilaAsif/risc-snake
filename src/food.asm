@@ -25,9 +25,34 @@ lfsr_done:
 
 # ------------------------------------------------------------
 # spawn_food: pick a random cell not on the snake, store in food_cell
-# Changes: TODO  (calls lfsr_next and check_self -> save ra on stack)
+# Inputs : none   Outputs: food_cell = chosen cell index (0..1023)
+# Changes: a0, a1, t0, s0; saves/restores ra, s0
+#          (calls lfsr_next and check_self -> save ra on stack)
 # Hint: cell = value & 1023
 # ------------------------------------------------------------
 spawn_food:
-    # TODO (#7)
+    addi sp, sp, -8
+    sw   ra, 4(sp)
+    sw   s0, 0(sp)
+
+sf_retry:
+    la   t0, lfsr_state
+    lw   a0, 0(t0)
+    jal  ra, lfsr_next         # a0 = next pseudo-random value
+    la   t0, lfsr_state
+    sw   a0, 0(t0)             # persist state so each call differs
+
+    andi s0, a0, 1023          # s0 = candidate cell = value & 1023
+
+    mv   a0, s0                # check_self(cell, whole body)
+    li   a1, 0
+    jal  ra, check_self
+    bnez a0, sf_retry          # cell is on the snake -> pick again
+
+    la   t0, food_cell
+    sw   s0, 0(t0)             # store accepted cell
+
+    lw   s0, 0(sp)
+    lw   ra, 4(sp)
+    addi sp, sp, 8
     ret
