@@ -48,6 +48,7 @@ font_3x5:
 .globl draw_number
 .globl draw_score
 .globl draw_game_over
+.globl draw_win
 
 # ------------------------------------------------------------
 # score_to_digits
@@ -276,6 +277,50 @@ dgo_show:
     li   a1, GO_CELL
     li   a2, WHITE
 
+    jal  ra, draw_number
+
+    lw   s0, 0(sp)
+    lw   ra, 4(sp)
+    addi sp, sp, 8
+    ret
+
+# ------------------------------------------------------------
+# draw_win
+# Victory screen: flashes green a few times, then shows the final
+# score in green. Mirrors draw_game_over but signals a win.
+# Inputs : none (reads score from main.asm)
+# Outputs: none
+# Changes: a0-a2, t0-t2 (through callees); saves/restores ra, s0
+# ------------------------------------------------------------
+draw_win:
+    addi sp, sp, -8
+    sw   ra, 4(sp)
+    sw   s0, 0(sp)
+
+    li   s0, 3                     # celebratory green flashes
+dw_flash:
+    beqz s0, dw_show
+    li   a0, 0x00005500            # dim green
+    jal  ra, fill_screen
+    li   a7, 32                    # sleep (ms)
+    li   a0, 80
+    ecall
+    li   a0, BG_COLOUR
+    jal  ra, fill_screen
+    li   a7, 32
+    li   a0, 60
+    ecall
+    addi s0, s0, -1
+    j    dw_flash
+
+dw_show:
+    jal  ra, clear_screen
+
+    la   t0, score
+    lw   a0, 0(t0)
+
+    li   a1, GO_CELL
+    li   a2, 0x0000FF00            # green number = you won
     jal  ra, draw_number
 
     lw   s0, 0(sp)

@@ -14,6 +14,7 @@
 .eqv START_DELAY   150             # initial frame delay (ms)
 .eqv MIN_DELAY     60              # fastest the game gets
 .eqv DELAY_STEP    10              # speed-up per food eaten
+.eqv WIN_SCORE     50              # reach this score and you win (tunable)
 .eqv SLEEP         32              # ecall service: sleep a0 ms
 
 .globl main
@@ -92,6 +93,9 @@ game_loop:
     addi t1, t1, 1
     sw   t1, 0(t0)
 
+    li   t2, WIN_SCORE             # reached the target? -> you win
+    bge  t1, t2, game_win
+
     la   t0, frame_delay           # speed up (clamped at MIN_DELAY)
     lw   t1, 0(t0)
     addi t1, t1, -DELAY_STEP
@@ -169,6 +173,14 @@ gl_body_done:
     ecall
 
     j    game_loop
+
+# ------------------------------------------------------------
+# game_win: hit the target score. Show the win screen, then share the
+# same 'r' wait loop as game_over so a win restarts too.
+# ------------------------------------------------------------
+game_win:
+    jal  ra, draw_win
+    j    go_wait
 
 # ------------------------------------------------------------
 # game_over: show final score, wait for 'r', restart.
