@@ -247,9 +247,27 @@ draw_score:
 # Saves/restores: ra
 # ------------------------------------------------------------
 draw_game_over:
-    addi sp, sp, -4
-    sw   ra, 0(sp)
+    addi sp, sp, -8
+    sw   ra, 4(sp)
+    sw   s0, 0(sp)
 
+    li   s0, 3                     # flash the screen a few times first
+dgo_flash:
+    beqz s0, dgo_show
+    li   a0, 0x00550000            # dim red
+    jal  ra, fill_screen
+    li   a7, 32                    # sleep (ms)
+    li   a0, 80
+    ecall
+    li   a0, BG_COLOUR
+    jal  ra, fill_screen
+    li   a7, 32
+    li   a0, 60
+    ecall
+    addi s0, s0, -1
+    j    dgo_flash
+
+dgo_show:
     jal  ra, clear_screen
 
     la   t0, score
@@ -260,6 +278,7 @@ draw_game_over:
 
     jal  ra, draw_number
 
-    lw   ra, 0(sp)
-    addi sp, sp, 4
+    lw   s0, 0(sp)
+    lw   ra, 4(sp)
+    addi sp, sp, 8
     ret

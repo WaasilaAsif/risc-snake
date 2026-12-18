@@ -51,3 +51,32 @@ cs_done:
     lw   ra, 4(sp)
     addi sp, sp, 8
     ret
+
+# ------------------------------------------------------------
+# fill_screen: paint every cell with one colour (used for flashes)
+# Inputs : a0 = colour (0x00RRGGBB)
+# Outputs: none
+# Changes: a0, a1, t0-t2 (through draw_cell); saves/restores ra, s0, s1
+# ------------------------------------------------------------
+.globl fill_screen
+fill_screen:
+    addi sp, sp, -12
+    sw   ra, 8(sp)
+    sw   s0, 4(sp)
+    sw   s1, 0(sp)
+    mv   s1, a0                 # s1 = colour
+    li   s0, 0                  # s0 = cell counter
+fill_loop:
+    li   t2, CELLS
+    bge  s0, t2, fill_done
+    mv   a0, s0
+    mv   a1, s1
+    jal  ra, draw_cell
+    addi s0, s0, 1
+    j    fill_loop
+fill_done:
+    lw   s1, 0(sp)
+    lw   s0, 4(sp)
+    lw   ra, 8(sp)
+    addi sp, sp, 12
+    ret
