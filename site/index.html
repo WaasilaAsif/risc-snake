@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Snake in RISC-V Assembly</title>
+<style>
+  :root {
+    --bg: #07090c;
+    --panel: #11151c;
+    --ink: #e7ecf3;
+    --muted: #8b97a7;
+    --green: #22c55e;
+    --teal: #2dd4bf;
+    --accent: #ffd400;
+    --line: #1f2733;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background:
+      radial-gradient(900px 500px at 50% -10%, #12324022, transparent 60%),
+      var(--bg);
+    color: var(--ink);
+    font: 16px/1.6 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 48px 20px 80px; }
+
+  header { text-align: center; margin-bottom: 32px; }
+  .eyebrow {
+    display: inline-block; letter-spacing: .18em; text-transform: uppercase;
+    font-size: 12px; font-weight: 700; color: var(--teal);
+    border: 1px solid var(--line); border-radius: 999px; padding: 5px 14px;
+  }
+  h1 {
+    font-size: clamp(30px, 5vw, 52px); line-height: 1.05; margin: 18px 0 10px;
+    font-weight: 800; letter-spacing: -.02em;
+  }
+  h1 .ri { color: var(--green); }
+  .tag { color: var(--muted); max-width: 620px; margin: 0 auto; }
+
+  .stage {
+    display: grid; grid-template-columns: auto 1fr; gap: 34px;
+    align-items: start; margin: 40px 0 10px;
+  }
+  @media (max-width: 760px) { .stage { grid-template-columns: 1fr; justify-items: center; } }
+
+  .screen {
+    position: relative; padding: 14px; border-radius: 16px;
+    background: linear-gradient(180deg, #0c1016, #080a0e);
+    border: 1px solid var(--line);
+    box-shadow: 0 30px 60px -30px #000, inset 0 0 0 1px #ffffff06;
+  }
+  .screen .hud {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 12px; color: var(--muted); letter-spacing: .12em;
+    text-transform: uppercase; margin: 2px 4px 10px;
+  }
+  .screen .hud b { color: var(--accent); font-variant-numeric: tabular-nums; }
+  canvas {
+    display: block; width: 384px; height: 384px; max-width: 78vw;
+    image-rendering: pixelated; border-radius: 10px;
+    background: #000; border: 1px solid #000;
+  }
+  .pill {
+    position: absolute; top: 20px; right: 22px; font-size: 11px;
+    color: #0b0e12; background: var(--green); font-weight: 800;
+    padding: 3px 9px; border-radius: 999px; letter-spacing: .06em;
+  }
+
+  .copy h2 { font-size: 15px; letter-spacing: .14em; text-transform: uppercase;
+    color: var(--muted); margin: 0 0 14px; }
+  .keys { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 22px; }
+  .key {
+    min-width: 40px; text-align: center; padding: 8px 10px; border-radius: 10px;
+    background: var(--panel); border: 1px solid var(--line);
+    font-weight: 700; box-shadow: 0 2px 0 #000 inset;
+  }
+  .key small { display: block; font-size: 11px; color: var(--muted); font-weight: 500; }
+  ul.feat { list-style: none; padding: 0; margin: 0; display: grid; gap: 9px; }
+  ul.feat li { padding-left: 24px; position: relative; color: #cfd7e2; }
+  ul.feat li::before { content: "▸"; position: absolute; left: 4px; color: var(--teal); }
+
+  .cta { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 26px; }
+  a.btn {
+    text-decoration: none; font-weight: 700; padding: 11px 18px; border-radius: 11px;
+    border: 1px solid var(--line); color: var(--ink); background: var(--panel);
+    transition: transform .12s ease, border-color .12s ease;
+  }
+  a.btn:hover { transform: translateY(-2px); border-color: var(--teal); }
+  a.btn.primary { background: var(--green); color: #061108; border-color: transparent; }
+
+  section.run {
+    margin-top: 56px; background: var(--panel); border: 1px solid var(--line);
+    border-radius: 16px; padding: 28px 30px;
+  }
+  section.run h2 { margin-top: 0; }
+  ol.steps { margin: 0; padding-left: 20px; display: grid; gap: 10px; color: #cfd7e2; }
+  ol.steps code {
+    background: #0b0e13; border: 1px solid var(--line); border-radius: 6px;
+    padding: 1px 6px; font-size: 13px; color: var(--teal);
+  }
+  .note { color: var(--muted); font-size: 13px; margin-top: 18px; }
+
+  footer { text-align: center; color: var(--muted); font-size: 13px; margin-top: 50px; }
+  footer a { color: var(--teal); }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <span class="eyebrow">CS-339 · Computer Architecture</span>
+    <h1>Snake in <span class="ri">RISC-V</span> Assembly</h1>
+    <p class="tag">A classic Snake, written from scratch in RV32I assembly for the RARS
+      simulator — circular-buffer body, LFSR food, a glowing gradient snake with a
+      checkered stripe, and a 3-2-1 countdown start.</p>
+  </header>
+
+  <div class="stage">
+    <div class="screen">
+      <span class="pill">LIVE DEMO</span>
+      <div class="hud"><span>SCORE <b id="score">0</b></span><span>32 × 32 GRID</span></div>
+      <canvas id="game" width="32" height="32" aria-label="Self-playing Snake demo"></canvas>
+    </div>
+
+    <div class="copy">
+      <h2>Controls</h2>
+      <div class="keys">
+        <div class="key">W<small>up</small></div>
+        <div class="key">A<small>left</small></div>
+        <div class="key">S<small>down</small></div>
+        <div class="key">D<small>right</small></div>
+        <div class="key">R<small>restart</small></div>
+      </div>
+
+      <h2>What's inside</h2>
+      <ul class="feat">
+        <li>O(1) movement via a circular-buffer snake body</li>
+        <li>LFSR pseudo-random food, never on the snake</li>
+        <li>Gradient glow fading head → tail, with a checkered stripe</li>
+        <li>Pulsing food, red-flash game over, 3-2-1 countdown</li>
+        <li>Speeds up as you score; wall &amp; self collision</li>
+      </ul>
+
+      <div class="cta">
+        <a class="btn primary" href="https://github.com/WaasilaAsif/risc-snake">View on GitHub</a>
+        <a class="btn" href="https://github.com/TheThirdOne/rars/releases/tag/v1.6">Get RARS 1.6</a>
+      </div>
+    </div>
+  </div>
+
+  <section class="run">
+    <h2>Run the real thing in RARS</h2>
+    <ol class="steps">
+      <li>Install Java 11+ and download <code>rars1_6.jar</code>.</li>
+      <li>Launch RARS: <code>java -jar rars1_6.jar</code>.</li>
+      <li>Open <code>src/main.asm</code>, then <b>Settings → “Assemble all files in directory”</b>.</li>
+      <li>Open the <b>Bitmap Display</b> tool: unit 8×8, display 256×256, base <code>0x10040000</code>; connect it.</li>
+      <li>Open the <b>Keyboard and Display MMIO</b> tool and connect it, then <b>Assemble</b> and <b>Run</b>.</li>
+      <li>Play with <b>WASD</b>; press <b>R</b> on the game-over screen to restart.</li>
+    </ol>
+    <p class="note">The demo above is a browser re-creation for the showcase — the actual game
+      is RV32I assembly running on RARS's bitmap display, which a web page can't boot directly.</p>
+  </section>
+
+  <footer>
+    Built with RV32I assembly · <a href="https://github.com/WaasilaAsif/risc-snake">github.com/WaasilaAsif/risc-snake</a>
+  </footer>
+
+</div>
+
+<script>
+(() => {
+  const N = 32;                          // 32 x 32 grid, mirrors the game
+  const cv = document.getElementById("game");
+  const g = cv.getContext("2d");
+  const scoreEl = document.getElementById("score");
+  const HUD_ROWS = 6;                    // rows 0..5 reserved (as in the game)
+
+  let snake, dir, food, score, state, timer, flash;
+
+  const rc = (c) => [c % N, (c / N) | 0];           // cell -> [x,y]
+  const cell = (x, y) => y * N + x;
+  const inBounds = (x, y) => x >= 0 && x < N && y >= 0 && y < N;
+
+  function reset() {
+    const hx = 16, hy = 18;
+    snake = [cell(hx, hy), cell(hx - 1, hy), cell(hx - 2, hy)]; // head first
+    dir = [1, 0];
+    score = 0; scoreEl.textContent = "0";
+    placeFood();
+    startCountdown();
+  }
+
+  function placeFood() {
+    const body = new Set(snake);
+    let c;
+    do {
+      const x = (Math.random() * N) | 0;
+      const y = HUD_ROWS + ((Math.random() * (N - HUD_ROWS)) | 0);
+      c = cell(x, y);
+    } while (body.has(c));
+    food = c;
+  }
+
+  // --- autopilot: BFS from head to food over currently-free cells ---
+  function nextDir() {
+    const head = snake[0];
+    const obstacles = new Set(snake.slice(0, -1)); // tail frees up next step
+    const prev = new Array(N * N).fill(-1);
+    const seen = new Uint8Array(N * N);
+    const q = [head]; seen[head] = 1;
+    while (q.length) {
+      const cur = q.shift();
+      if (cur === food) break;
+      const [cx, cy] = rc(cur);
+      for (const [dx, dy] of [[1,0],[-1,0],[0,1],[0,-1]]) {
+        const nx = cx + dx, ny = cy + dy;
+        if (!inBounds(nx, ny)) continue;
+        const nc = cell(nx, ny);
+        if (seen[nc] || obstacles.has(nc)) continue;
+        seen[nc] = 1; prev[nc] = cur; q.push(nc);
+      }
+    }
+    // reconstruct first step toward food, if reachable
+    if (seen[food]) {
+      let step = food;
+      while (prev[step] !== head && prev[step] !== -1) step = prev[step];
+      const [hx, hy] = rc(head), [sx, sy] = rc(step);
+      return [sx - hx, sy - hy];
+    }
+    // no path: take any safe neighbour, else keep going (will die -> restart)
+    const [hx, hy] = rc(head);
+    for (const [dx, dy] of [dir, [1,0],[-1,0],[0,1],[0,-1]]) {
+      const nx = hx + dx, ny = hy + dy;
+      if (inBounds(nx, ny) && !obstacles.has(cell(nx, ny))) return [dx, dy];
+    }
+    return dir;
+  }
+
+  function step() {
+    dir = nextDir();
+    const [hx, hy] = rc(snake[0]);
+    const nx = hx + dir[0], ny = hy + dir[1];
+    if (!inBounds(nx, ny) || snake.slice(0, -1).includes(cell(nx, ny))) {
+      return gameOver();
+    }
+    const nc = cell(nx, ny);
+    snake.unshift(nc);
+    if (nc === food) {
+      score++; scoreEl.textContent = score;
+      placeFood();
+    } else {
+      snake.pop();
+    }
+  }
+
+  // --- rendering, colours mirror the .asm palette ---
+  function clear() { g.fillStyle = "#000"; g.fillRect(0, 0, N, N); }
+  function px(c, color) { const [x, y] = rc(c); g.fillStyle = color; g.fillRect(x, y, 1, 1); }
+
+  function draw(tick) {
+    clear();
+    // food pulses red <-> orange every couple of ticks (as in gl_draw)
+    px(food, (tick & 2) ? "#ff8000" : "#ff0000");
+    // body: gradient green, every other segment tinted teal (checker)
+    for (let k = snake.length - 1; k >= 1; k--) {
+      let gg = 255 - 8 * k; if (gg < 72) gg = 72;
+      px(snake[k], (k & 1) ? `rgb(0,${gg},${gg >> 1})` : `rgb(0,${gg},0)`);
+    }
+    px(snake[0], "#ffff00");                // yellow head
+  }
+
+  function drawDigit(n) {
+    clear();
+    g.fillStyle = "#00ffff";
+    g.font = "bold 16px monospace";
+    g.textAlign = "center"; g.textBaseline = "middle";
+    g.fillText(String(n), N / 2, N / 2 + 1);
+  }
+
+  function startCountdown() {
+    state = "count";
+    let n = 3;
+    drawDigit(n);
+    clearInterval(timer);
+    timer = setInterval(() => {
+      n--;
+      if (n === 0) { clearInterval(timer); play(); }
+      else drawDigit(n);
+    }, 550);
+  }
+
+  let frame = 0;
+  function play() {
+    state = "play";
+    clearInterval(timer);
+    timer = setInterval(() => { frame++; step(); if (state === "play") draw(frame); }, 120);
+  }
+
+  function gameOver() {
+    state = "over";
+    clearInterval(timer);
+    let n = 0;                             // red-flash, like draw_game_over
+    timer = setInterval(() => {
+      g.fillStyle = (n % 2 === 0) ? "#550000" : "#000";
+      g.fillRect(0, 0, N, N);
+      if (++n >= 6) { clearInterval(timer); reset(); }
+    }, 130);
+  }
+
+  reset();
+})();
+</script>
+</body>
+</html>
