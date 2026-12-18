@@ -9,6 +9,7 @@
 .eqv SNAKE_COLOUR  0x0000FF00      # green body
 .eqv HEAD_COLOUR   0x00FFFF00      # yellow head
 .eqv FOOD_COLOUR   0x00FF0000      # red food
+.eqv FOOD_PULSE    0x00FF8000      # orange food (alternate pulse frame)
 .eqv START_DIR     'd'             # start moving right
 .eqv START_DELAY   150             # initial frame delay (ms)
 .eqv MIN_DELAY     60              # fastest the game gets
@@ -22,6 +23,7 @@ snake_dir:   .word 'd'        # current direction: 'w','a','s','d'
 food_cell:   .word 0          # cell index of food
 score:       .word 0
 frame_delay: .word 150        # ms passed to ecall 32; lowered as score rises
+frame_count: .word 0          # animation clock: +1 per drawn frame (food pulse)
 
 .text
 # ------------------------------------------------------------
@@ -41,8 +43,13 @@ main:
     li   t1, START_DELAY
     sw   t1, 0(t0)
 
+    la   t0, frame_count           # reset animation clock
+    sw   zero, 0(t0)
+
     jal  ra, clear_screen
     jal  ra, spawn_food            # first food (needs snake initialised)
+
+    jal  ra, start_screen          # 3-2-1 countdown before play
     # fall through into game_loop
 
 # ------------------------------------------------------------
@@ -100,9 +107,22 @@ gl_store_delay:
 gl_draw:
     jal  ra, clear_screen
 
-    la   t0, food_cell             # draw food
+    la   t0, frame_count           # advance the animation clock one tick
+    lw   t1, 0(t0)
+    addi t1, t1, 1
+    sw   t1, 0(t0)
+
+    la   t0, food_cell             # draw food, pulsing red <-> orange
     lw   a0, 0(t0)
+    la   t1, frame_count
+    lw   t1, 0(t1)
+    andi t1, t1, 2                 # toggle every 2 frames
+    bnez t1, gl_food_hot
     li   a1, FOOD_COLOUR
+    j    gl_food_draw
+gl_food_hot:
+    li   a1, FOOD_PULSE
+gl_food_draw:
     jal  ra, draw_cell
 
     la   s5, snake_body            # draw segments k = 0..len-1
@@ -117,8 +137,21 @@ gl_body:
     andi t0, t0, 1023
     slli t0, t0, 2
     add  t0, s5, t0
-    lw   a0, 0(t0)
-    li   a1, SNAKE_COLOUR
+    lw   a0, 0(t0)                 # a0 = cell index of segment k
+    # gradient glow: bright green near the head, fading toward the tail.
+    slli t1, s2, 3                 # 8 * k
+    li   t2, 255
+    sub  t2, t2, t1                # g = 255 - 8k
+    li   t1, 72                    # floor so the tail never goes black
+    bge  t2, t1, gl_grad_ok
+    li   t2, 72
+gl_grad_ok:
+    slli a1, t2, 8                 # base colour = 0x0000GG00 (green)
+    andi t1, s2, 1                 # checker: tint every other segment
+    beqz t1, gl_cell_draw
+    srli t3, t2, 1                 # add half-intensity blue -> teal stripe
+    or   a1, a1, t3
+gl_cell_draw:
     jal  ra, draw_cell
     addi s2, s2, 1
     j    gl_body
@@ -153,3 +186,34 @@ go_wait:
     li   a0, 50
     ecall
     j    go_wait
+
+# ------------------------------------------------------------
+# start_screen: 3 -> 2 -> 1 countdown before play begins.
+# Uses the 3x5 digit font (draw_digit) centred on the grid.
+# Inputs : none   Outputs: none
+# Changes: a0-a2, t0 (through callees); saves/restores ra, s0
+# ------------------------------------------------------------
+start_screen:
+    addi sp, sp, -8
+    sw   ra, 4(sp)
+    sw   s0, 0(sp)
+
+    li   s0, 3                     # count from 3 down to 1
+ss_loop:
+    beqz s0, ss_done
+    jal  ra, clear_screen
+    mv   a0, s0                    # digit = current count
+    li   a1, 431                   # top-left cell (y=13, x=15): centred-ish
+    li   a2, 0x0000FFFF            # cyan
+    jal  ra, draw_digit
+    li   a7, SLEEP                 # hold the number on screen
+    li   a0, 500
+    ecall
+    addi s0, s0, -1
+    j    ss_loop
+ss_done:
+    jal  ra, clear_screen
+    lw   s0, 0(sp)
+    lw   ra, 4(sp)
+    addi sp, sp, 8
+    ret
